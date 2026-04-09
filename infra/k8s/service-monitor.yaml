@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ethereum-proxy-app-monitor
+  labels:
+    release: prometheus
+    app: ethereum-proxy-app
+spec:
+  selector:
+    matchLabels:
+      app: ethereum-proxy-app
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 15s
+  namespaceSelector:
+    matchNames:
+      - default

@@ -1,0 +1,18 @@
+
+ 
+ 
+@wallet = 0xC76b9d4B13717f959ea45Ec6e3Db9C3F9304d7d5
+
+GET http://localhost:8080/api/v1/eth/balance/{{wallet}} HTTP/1.1
+content-type: application/json
+
+
+### Metrics
+GET http://localhost:9000/metrics HTTP/1.1
+content-type: application/json 
+
+
+### Health Check
+GET http://localhost:8080/livez HTTP/1.1
+content-type: application/json 
+

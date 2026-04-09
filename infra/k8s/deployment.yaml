@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ethereum-proxy-app-deployment
+  labels:
+    app: ethereum-proxy-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ethereum-proxy-app
+  template:
+    metadata:
+      labels:
+        app: ethereum-proxy-app
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "9000"
+    spec:
+      containers:
+        - name: ethereum-proxy-app
+          image: ethereum-proxy-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 9000
+              name: metrics
+          resources:
+            requests:
+              cpu: "125m"
+              memory: "128Mi"
+            limits:
+              cpu: "125m"
+              memory: "128Mi"
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 10
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8080
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080 
+            failureThreshold: 3
+          env:
+          - name: PORT
+            value: "8080"
+          - name: METRICS_PORT
+            value: "9000"
+          - name: REDIS_ADDR
+            value: "redis-service:6379"
+          - name: ALCHEMY_URL
+            valueFrom:
+              secretKeyRef:
+                name: ethereum-proxy-app-secrets
+                key: alchemy-url
+          - name: INFURA_URL
+            valueFrom:
+              secretKeyRef:
+                name: ethereum-proxy-app-secrets
+                key: infura-url
+          - name: QUICKNODE_URL
+            valueFrom:
+              secretKeyRef:
+                name: ethereum-proxy-app-secrets
+                key: quicknode-url
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-proxy-app-service
+  labels:
+    app: ethereum-proxy-app
+spec:
+  selector:
+    app: ethereum-proxy-app
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      name: http
+    - protocol: TCP
+      port: 9000
+      targetPort: 9000
+      name: metrics
+  type: ClusterIP
